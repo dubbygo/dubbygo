@@ -297,7 +297,89 @@
       dialog p{color:var(--muted);font-size:15.5px}
       dialog .btn{margin-top:20px;width:100%}
       .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+      /* ---------- profile view (?u=username) ---------- */
+      html:not(.profile-mode) #profileView{display:none}
+      html.profile-mode main, html.profile-mode footer{display:none}
+      #profileView{background:#0B0B12;color:#F4F4F6;min-height:72vh}
+      .pv-wrap{max-width:920px;margin:0 auto;padding:36px 20px 56px}
+      .pv-state{text-align:center;padding:56px 10px}
+      .pv-spinner{
+        width:46px;height:46px;margin:0 auto 18px;border-radius:50%;
+        border:4px solid #2A2D34;border-top-color:var(--brand);
+        animation:pvspin .8s linear infinite;
+      }
+      @keyframes pvspin{to{transform:rotate(360deg)}}
+      @media (prefers-reduced-motion: reduce){ .pv-spinner{animation:none} }
+      .pv-state h1{font-size:clamp(26px,5vw,34px);font-weight:800}
+      .pv-state p{color:#A9ADB7;margin-top:10px}
+      .pv-state .btn{margin-top:24px}
+      .pv-head{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+      .pv-avatar-wrap{position:relative;flex:none;width:116px;height:116px}
+      .pv-avatar{
+        width:116px;height:116px;border-radius:50%;object-fit:cover;
+        border:3px solid var(--brand);background:#171724;
+        box-shadow:0 0 0 6px rgba(255,45,85,.16),0 0 34px rgba(255,45,85,.28);
+      }
+      .pv-avatar-fallback{
+        width:116px;height:116px;border-radius:50%;display:none;place-items:center;
+        background:#171724;border:3px solid var(--brand);color:#fff;
+        font-family:"Sora",sans-serif;font-weight:800;font-size:44px;
+        box-shadow:0 0 0 6px rgba(255,45,85,.16),0 0 34px rgba(255,45,85,.28);
+      }
+      .pv-info{min-width:220px;flex:1}
+      .pv-info h1{font-size:clamp(26px,5vw,36px);font-weight:800;letter-spacing:-.02em;word-break:break-word}
+      .pv-username{color:var(--brand);font-weight:700;font-size:17px;margin-top:3px}
+      .pv-bio{color:#D8D8DE;margin-top:10px;font-size:16px;max-width:34em;white-space:pre-wrap;word-break:break-word}
+      .pv-stats{
+        display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;
+      }
+      .pv-stat{
+        flex:1;min-width:100px;background:#171724;border:1px solid #26262F;border-radius:14px;
+        padding:14px 10px;text-align:center;
+      }
+      .pv-stat b{display:block;font-family:"Sora",sans-serif;font-size:22px;font-weight:800;color:#fff}
+      .pv-stat span{color:#A9ADB7;font-size:13.5px;font-weight:600}
+      .pv-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+      #profileView .btn-ghost{background:transparent;color:#F4F4F6;border-color:#3A3D46}
+      #profileView .btn-ghost:hover{border-color:var(--brand)}
+      .pv-note{
+        margin-top:22px;background:#171724;border:1px solid #26262F;border-radius:12px;
+        padding:13px 16px;color:#FF8FA5;font-size:15px;font-weight:600;
+      }
+      .pv-reels-title{font-size:21px;font-weight:800;margin-top:40px;padding-top:26px;border-top:1px solid #26262F}
+      .pv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+      @media (max-width:520px){ .pv-grid{gap:4px} }
+      .pv-tile{position:relative;aspect-ratio:3/4;background:#171724;border-radius:10px;overflow:hidden}
+      @media (max-width:520px){ .pv-tile{border-radius:6px} }
+      .pv-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+      .pv-tile-fallback{
+        position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;
+        color:#A9ADB7;font-size:13.5px;font-weight:600;
+      }
+      .pv-tile-meta{
+        position:absolute;left:0;right:0;bottom:0;padding:20px 10px 8px;
+        background:linear-gradient(to top,rgba(0,0,0,.78),transparent);
+        color:#fff;font-size:12.5px;font-weight:700;display:flex;gap:10px;flex-wrap:wrap;
+      }
+      .pv-play{
+        position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;
+        background:rgba(0,0,0,.55);display:grid;place-items:center;
+      }
+      .pv-play svg{width:12px;height:12px;fill:#fff;margin-left:2px}
+      .pv-empty{color:#A9ADB7;margin-top:18px;font-size:15.5px}
     </style>
+    <script>
+      /* Profile mode: ?u=<username> ho to download page ki jagah profile dikhegi.
+         Ye chhota script head me isliye hai taaki profile mode me download
+         page ek pal ke liye bhi flash na ho. */
+      (function () {
+        try {
+          var u = new URLSearchParams(window.location.search).get("u");
+          if (u && u.trim()) document.documentElement.classList.add("profile-mode");
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
 
@@ -321,6 +403,75 @@
         </nav>
       </div>
     </header>
+
+    <!-- ======================= PROFILE VIEW (?u=username) ======================= -->
+    <div id="profileView" aria-live="polite">
+      <div class="pv-wrap">
+
+        <div class="pv-state" id="pvLoading">
+          <div class="pv-spinner" aria-hidden="true"></div>
+          <h1>Profile load ho rahi hai…</h1>
+          <p>Ek second — DubbyGo se profile la rahe hain.</p>
+        </div>
+
+        <div class="pv-state" id="pvNotFound" hidden>
+          <h1>User not found</h1>
+          <p id="pvNotFoundText">Ye username DubbyGo par nahi mila.</p>
+          <button class="btn btn-brand" type="button" data-download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
+            DubbyGo Download Karein
+          </button>
+          <p style="margin-top:18px"><a href="./" style="color:#FF8FA5;font-weight:700">Download page par wapas jayein</a></p>
+        </div>
+
+        <div class="pv-state" id="pvError" hidden>
+          <h1>Profile load nahi ho payi</h1>
+          <p>Network ya server ki wajah se profile abhi nahi khul payi. Poori profile dekhne ke liye DubbyGo app download karein.</p>
+          <button class="btn btn-brand" type="button" data-download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
+            DubbyGo Download Karein
+          </button>
+        </div>
+
+        <div id="pvContent" hidden>
+          <div class="pv-head">
+            <div class="pv-avatar-wrap">
+              <img class="pv-avatar" id="pvAvatar" alt="" />
+              <div class="pv-avatar-fallback" id="pvAvatarFallback" aria-hidden="true"></div>
+            </div>
+            <div class="pv-info">
+              <h1 id="pvName"></h1>
+              <p class="pv-username" id="pvUsername"></p>
+              <p class="pv-bio" id="pvBio"></p>
+            </div>
+          </div>
+
+          <div class="pv-stats" aria-label="Profile counts">
+            <div class="pv-stat"><b id="pvPosts">—</b><span>Posts</span></div>
+            <div class="pv-stat"><b id="pvFollowers">—</b><span>Followers</span></div>
+            <div class="pv-stat"><b id="pvFollowing">—</b><span>Following</span></div>
+          </div>
+
+          <div class="pv-actions">
+            <a class="btn btn-brand" id="pvOpenApp" href="#">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8Z"/></svg>
+              Open in DubbyGo app
+            </a>
+            <button class="btn btn-ghost" type="button" data-download>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>
+              Download DubbyGo
+            </button>
+          </div>
+
+          <p class="pv-note" id="pvNote" hidden>Download the app to see more — kuch jaankari abhi load nahi ho payi.</p>
+
+          <h2 class="pv-reels-title">Reels &amp; Posts</h2>
+          <div class="pv-grid" id="pvGrid"></div>
+          <p class="pv-empty" id="pvEmpty" hidden>No posts yet.</p>
+        </div>
+
+      </div>
+    </div>
 
     <main id="top">
 
@@ -747,6 +898,217 @@
         if (dialog) {
           dialog.addEventListener("click", function (e) {
             if (e.target === dialog) dialog.close();
+          });
+        }
+      })();
+    </script>
+
+    <script>
+      /* ============================================================
+         PROFILE VIEW — ?u=<username>
+         Data live Supabase se aata hai (public anon key, sirf read).
+         Koi count ya data invent nahi hota: jo load na ho, wahan
+         "—" rehta hai aur "Download the app to see more" note aata hai.
+         ============================================================ */
+      (function () {
+        var params;
+        try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+        var raw = params.get("u");
+        if (!raw || !raw.trim()) return; /* bina ?u= ke page bilkul pehle jaisa */
+        var username = raw.trim().replace(/^@+/, "");
+
+        var SB = "https://jxbgyjcfunnhoyfzcidj.supabase.co";
+        var KEY = "sb_publishable_UJvo_bUznLWSbVirv0rh5g_2F9L6ou_";
+        var HEADERS = { "apikey": KEY, "Authorization": "Bearer " + KEY };
+
+        var elLoading = document.getElementById("pvLoading");
+        var elNotFound = document.getElementById("pvNotFound");
+        var elError = document.getElementById("pvError");
+        var elContent = document.getElementById("pvContent");
+        var elNote = document.getElementById("pvNote");
+
+        function showOnly(el) {
+          elLoading.hidden = el !== elLoading;
+          elNotFound.hidden = el !== elNotFound;
+          elError.hidden = el !== elError;
+          elContent.hidden = el !== elContent;
+        }
+
+        var openBtn = document.getElementById("pvOpenApp");
+        if (openBtn) openBtn.href = "dubbygo://profile/" + encodeURIComponent(username);
+
+        if (!/^[A-Za-z0-9._]+$/.test(username)) {
+          document.getElementById("pvNotFoundText").textContent =
+            "@" + username + " DubbyGo par nahi mila.";
+          showOnly(elNotFound);
+          return;
+        }
+
+        function fetchJSON(url) {
+          return fetch(url, { headers: HEADERS }).then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          });
+        }
+
+        function fmt(n) {
+          if (typeof n !== "number" || !isFinite(n)) return "—";
+          return n.toLocaleString("en-IN");
+        }
+
+        function thumbFor(reel) {
+          if (reel.thumbnail_url) return reel.thumbnail_url;
+          var v = reel.video_url || "";
+          if (/\.(jpe?g|png|webp)(\?.*)?$/i.test(v)) return v;
+          if (v.indexOf("/video/upload/") !== -1) {
+            return v.replace("/upload/", "/upload/so_1/")
+                    .replace(/\.(mp4|mov|webm|mkv)(\?.*)?$/i, ".jpg");
+          }
+          return "";
+        }
+
+        function fetchProfile(name) {
+          return fetchJSON(
+            SB + "/rest/v1/profiles?username=eq." + encodeURIComponent(name) +
+            "&select=id,username,full_name,avatar_url,bio"
+          );
+        }
+
+        fetchProfile(username)
+          .then(function (rows) {
+            if (rows && rows.length) return rows[0];
+            var lower = username.toLowerCase();
+            if (lower !== username) {
+              return fetchProfile(lower).then(function (rows2) {
+                return rows2 && rows2.length ? rows2[0] : null;
+              });
+            }
+            return null;
+          })
+          .then(function (profile) {
+            if (!profile) {
+              document.getElementById("pvNotFoundText").textContent =
+                "@" + username + " DubbyGo par nahi mila.";
+              showOnly(elNotFound);
+              return;
+            }
+            renderProfile(profile);
+          })
+          .catch(function () { showOnly(elError); });
+
+        function renderProfile(profile) {
+          var uname = profile.username || username;
+          var name = profile.full_name || uname;
+
+          document.title = name + " (@" + uname + ") · DubbyGo";
+          document.getElementById("pvName").textContent = name;
+          document.getElementById("pvUsername").textContent = "@" + uname;
+          var bioEl = document.getElementById("pvBio");
+          if (profile.bio) { bioEl.textContent = profile.bio; } else { bioEl.hidden = true; }
+          if (openBtn) openBtn.href = "dubbygo://profile/" + encodeURIComponent(uname);
+
+          var avatar = document.getElementById("pvAvatar");
+          var fallback = document.getElementById("pvAvatarFallback");
+          fallback.textContent = (name.charAt(0) || "D").toUpperCase();
+          if (profile.avatar_url) {
+            avatar.alt = name + " ki profile photo";
+            avatar.addEventListener("error", function () {
+              avatar.style.display = "none";
+              fallback.style.display = "grid";
+            });
+            avatar.src = profile.avatar_url;
+          } else {
+            avatar.style.display = "none";
+            fallback.style.display = "grid";
+          }
+
+          showOnly(elContent);
+
+          var anyFailed = false;
+          function markFailed() {
+            anyFailed = true;
+            elNote.hidden = false;
+          }
+
+          /* Reels / posts */
+          fetchJSON(
+            SB + "/rest/v1/reels?user_id=eq." + encodeURIComponent(profile.id) +
+            "&select=id,title,thumbnail_url,video_url,kind,views,likes,created_at&order=created_at.desc"
+          ).then(function (reels) {
+            document.getElementById("pvPosts").textContent = fmt(reels.length);
+            renderGrid(reels, uname);
+          }).catch(function () {
+            markFailed();
+            document.getElementById("pvEmpty").hidden = false;
+            document.getElementById("pvEmpty").textContent =
+              "Posts abhi load nahi ho paye.";
+          });
+
+          /* Followers */
+          fetchJSON(
+            SB + "/rest/v1/follows?following_username=eq." + encodeURIComponent(uname) +
+            "&status=eq.accepted&select=id"
+          ).then(function (rows) {
+            document.getElementById("pvFollowers").textContent = fmt(rows.length);
+          }).catch(markFailed);
+
+          /* Following */
+          fetchJSON(
+            SB + "/rest/v1/follows?follower_username=eq." + encodeURIComponent(uname) +
+            "&status=eq.accepted&select=id"
+          ).then(function (rows) {
+            document.getElementById("pvFollowing").textContent = fmt(rows.length);
+          }).catch(markFailed);
+        }
+
+        function renderGrid(reels, uname) {
+          var grid = document.getElementById("pvGrid");
+          var empty = document.getElementById("pvEmpty");
+          if (!reels.length) { empty.hidden = false; return; }
+          empty.hidden = true;
+          reels.forEach(function (reel) {
+            var tile = document.createElement("div");
+            tile.className = "pv-tile";
+
+            var thumb = thumbFor(reel);
+            if (thumb) {
+              var img = document.createElement("img");
+              img.src = thumb;
+              img.alt = reel.title ? reel.title : "@" + uname + " ki post";
+              img.loading = "lazy";
+              img.addEventListener("error", function () { img.remove(); addFallback(); });
+              tile.appendChild(img);
+            } else {
+              addFallback();
+            }
+            function addFallback() {
+              var fb = document.createElement("div");
+              fb.className = "pv-tile-fallback";
+              fb.textContent = reel.title || "DubbyGo post";
+              tile.insertBefore(fb, tile.firstChild);
+            }
+
+            if (reel.kind === "video") {
+              var play = document.createElement("span");
+              play.className = "pv-play";
+              play.setAttribute("aria-hidden", "true");
+              play.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8Z"/></svg>';
+              tile.appendChild(play);
+            }
+
+            var meta = document.createElement("div");
+            meta.className = "pv-tile-meta";
+            var views = typeof reel.views === "number" ? reel.views : 0;
+            var likes = typeof reel.likes === "number" ? reel.likes : 0;
+            var vSpan = document.createElement("span");
+            vSpan.textContent = fmt(views) + " views";
+            var lSpan = document.createElement("span");
+            lSpan.textContent = fmt(likes) + " likes";
+            meta.appendChild(vSpan);
+            meta.appendChild(lSpan);
+            tile.appendChild(meta);
+
+            grid.appendChild(tile);
           });
         }
       })();
